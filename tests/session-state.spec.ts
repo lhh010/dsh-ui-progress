@@ -9,7 +9,7 @@
  */
 import { describe, expect, it } from 'vitest'
 import type { ChatSnapshot, ConversationNode } from '@deepseek-ai/dsh-client-ui-chat/client'
-import { classifyErrorText, latestTurnStop, subagentRunningCount, tokenUsageTotals, type ChatLegacy, type TurnStop } from '../src/client/session-state.ts'
+import { classifyErrorText, latestTurnStop, subagentRunningCount, tokenUsageTotals, turnCounts, type ChatLegacy, type TurnStop } from '../src/client/session-state.ts'
 
 /** One minimal turn/end event carrying the reason the derivation reads. */
 function turnEnd(turn: number, seq: number, kind: string): unknown {
@@ -148,6 +148,29 @@ describe('latestTurnStop', () => {
     const nodes = [erroredToolResult(3, { name: 'X', code: 'TOOL_OUTCOME_UNKNOWN' })] as ConversationNode[]
     // Latest turn end seq 10; node seq 3 sits in the previous turn's window.
     expect(stop({ nodes, turnEnds: new Map([[0, 5], [1, 10]]) })).toBeNull()
+  })
+})
+
+describe("turnCounts", () => {
+  const legacy = (timings: ReadonlyMap<number, { startTime: number; endTime?: number }>): ChatLegacy =>
+    ({ nodes: [], turnTimings: timings, turnEnds: new Map(), partial: null, runningCalls: [] }) as unknown as ChatLegacy
+  function chatWith(turns: Array<[number, unknown]>): ChatSnapshot {
+    return { timeline: { turnOrder: turns.map(([k]) => k), turns: new Map(turns) } } as unknown as ChatSnapshot
+  }
+  it("counts a closed turn from the timeline and prices its duration", () => {
+    const chat = chatWith([[1, { turn: 1, start: turnStart(1, 1), end: turnEnd(1, 10, 'completed'), status: 'closed', steps: [], data: {} }]])
+    expect(turnCounts(chat, legacy(new Map()))).toEqual({ started: 1, finished: 1, lastDuration: 9_000 })
+  })
+  it("does not count an open turn as finished", () => {
+    const chat = chatWith([
+      [1, { turn: 1, start: turnStart(1, 1), end: turnEnd(1, 10, 'completed'), status: 'closed', steps: [], data: {} }],
+      [2, { turn: 2, start: turnStart(2, 11), end: undefined, status: 'open', steps: [], data: {} }],
+    ])
+    expect(turnCounts(chat, legacy(new Map()))).toEqual({ started: 2, finished: 1, lastDuration: 9_000 })
+  })
+  it("falls back to the legacy turn timings when the timeline is absent", () => {
+    const timings = new Map([[1, { startTime: 1_000, endTime: 4_000 }], [2, { startTime: 5_000 }]])
+    expect(turnCounts(undefined, legacy(timings))).toEqual({ started: 2, finished: 1, lastDuration: 3_000 })
   })
 })
 

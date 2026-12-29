@@ -81,8 +81,8 @@ const bridge = new SoundBridge()
 import type { ReactNode } from 'react'
 import css from './SessionProgressBar.module.css'
 import {
-  isReasoning, lastTurnDuration, latestReportEta, latestTurnStop, progressPercent, subagentRunningCount, tokenUsageTotals,
-  runningTool, runningTurnStart, settledToolCount, todoCounts, type ChatLegacy, type StopCause,
+  isReasoning, latestReportEta, latestTurnStop, progressPercent, subagentRunningCount, tokenUsageTotals,
+  runningTool, runningTurnStart, settledToolCount, todoCounts, turnCounts, type ChatLegacy, type StopCause,
 } from './session-state.ts'
 import { formatElapsed, TOKEN_RATE_WINDOW_MS, useFirstTokenAt, useNow, useWindowedTokenRate } from './timing.ts'
 import { useBackgroundJobCount } from './jobs-source.ts'
@@ -251,7 +251,8 @@ export function SessionProgressBar({
   const thinking = running && toolName === undefined && isReasoning(legacy)
   const counts = todoCounts(todos)
   const percent = progressPercent(legacy, todos)
-  const turn = legacy.turnTimings.size
+  const turns = turnCounts(chat, legacy)
+  const turn = turns.started
   const settled = settledToolCount(legacy)
   const turnStart = runningTurnStart(legacy)
   const now = useNow(running, turnStart)
@@ -263,10 +264,10 @@ export function SessionProgressBar({
   const firstTokenAt = useFirstTokenAt(running, partial)
   // ETA rides the model's own knowledge — never extrapolated from the fill.
   const modelEta = running ? latestReportEta(legacy) : null
-  const lastTurn = running ? null : lastTurnDuration(legacy)
   // A session that has finished at least one turn rests in the success
   // palette (light green); a never-run session keeps the neutral look.
-  const completed = !running && turn > 0
+  const lastTurn = running ? null : turns.lastDuration
+  const completed = !running && turns.finished > 0
   // Attention state: this session's own pending waits plus the subagent
   // subtree's (the sidebar hides subagent rows — this strip surfaces them).
   // dsh 0.1.6-alpha.2 removed both global seats from the dock standard kit

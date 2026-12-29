@@ -55,6 +55,47 @@ export function runningTurnStart(legacy: ChatLegacy): number | null {
   return start
 }
 
+/** Turn counts behind the strip's turn counter, completed rest and idle duration. */
+export interface TurnCounts {
+  /** Turns the loaded window knows, open or closed. */
+  readonly started: number
+  /** Turns with a `turn/end`. */
+  readonly finished: number
+  /** Wall duration of the latest closed turn; null when none has closed. */
+  readonly lastDuration: number | null
+}
+
+/**
+ * Count the session's turns. dsh 0.4.0 removed the Chat view's legacy
+ * projection, so the timeline's Turn locations are the primary source; the
+ * legacy slice covers older hosts that still publish it.
+ */
+export function turnCounts(chat: ChatSnapshot | undefined, legacy: ChatLegacy): TurnCounts {
+  const turns = chat?.timeline.turns
+  if (turns !== undefined) {
+    let started = 0
+    let finished = 0
+    let lastEnd = -1
+    let lastDuration: number | null = null
+    for (const turn of turns.values()) {
+      started += 1
+      const end = turn.end
+      if (end === undefined) continue
+      finished += 1
+      if (turn.start !== undefined && end.seq >= lastEnd) {
+        lastEnd = end.seq
+        lastDuration = Math.max(0, end.time - turn.start.time)
+      }
+    }
+    return { started, finished, lastDuration }
+  }
+  let finished = 0
+  for (const timing of legacy.turnTimings.values()) {
+    if (timing.endTime !== undefined) finished += 1
+  }
+  return { started: legacy.turnTimings.size, finished, lastDuration: lastTurnDuration(legacy) }
+}
+
 /**
  * Wall duration of the last settled in-window turn; null when no turn has
  * finished yet. Only read while idle (the running turn has no end entry).

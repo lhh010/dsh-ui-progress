@@ -65,10 +65,24 @@ type BarOverrides = {
   partial?: PartialAssistant | null
   pending?: ReadonlyMap<SessionId, SessionPendingInteraction>
   nodes?: readonly ConversationNode[]
+  /** dsh 0.4.0+: the Chat view publishes no legacy slice; turns live in the timeline only. */
+  timelineOnly?: boolean
 }
+
+/** One closed turn in the timeline (start seq 1, end seq 10). */
+const CLOSED_TURN = { turn: 1, start: { seq: 1, time: 1_000 }, end: { seq: 10, time: 4_000 }, status: 'closed', steps: [], data: {} }
 
 /** The Chat view snapshot the useConversation stub serves (legacy slice carries the fixtures). */
 function chatOf(overrides: BarOverrides = {}): ChatSnapshot {
+  if (overrides.timelineOnly === true) {
+    return {
+      order: [],
+      nodes: { get: () => undefined, values: () => [] },
+      locations: { getTurn: () => [], getStep: () => [] },
+      navigation: { items: () => [] },
+      timeline: { turnOrder: [1], turns: new Map([[1, CLOSED_TURN]]) },
+    } as unknown as ChatSnapshot
+  }
   return {
     order: [],
     nodes: { get: () => undefined, values: () => [] },
@@ -167,6 +181,13 @@ const CALIBRATED_NODES = [{
 }] as unknown as ConversationNode[]
 
 describe('SessionProgressBar live token rate', () => {
+  it('rests in the green done state after a finished turn on a host without the legacy slice', () => {
+    renderBar({ timelineOnly: true })
+    expect(document.querySelector('[data-state]')?.getAttribute('data-state')).toBe('done')
+    expect(screen.getByText(zh['bar.turn'].replace('{turn}', '1'))).toBeTruthy()
+    expect(screen.getByText(zh['bar.lastTurn'].replace('{duration}', '3.0s'))).toBeTruthy()
+  })
+
   it('mounts and renders the running state from the zh dictionary', () => {
     renderBar({ running: true, partial: STREAMING_PARTIAL })
     expect(screen.getByText('正在执行')).toBeTruthy()
