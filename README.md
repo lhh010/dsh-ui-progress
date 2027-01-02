@@ -62,7 +62,7 @@ dsh plugin --profile web add link:/path/to/dsh-ui-progress
 
 | 插件版本 | DSH 快照 | 说明 |
 | --- | --- | --- |
-| `v0.11.25` | `dsh-v0.1.2-alpha.1 ~ dsh-v0.3.0-rc.5（其间全线）/ dsh-v0.4.0-alpha.2 / rc.1` | 声明支持 dsh-v0.3.0-rc.1 ~ rc.5、dsh-v0.4.0-alpha.2 与 rc.1（2026-12-26 / 12-31 舰队先后在 alpha.2 与 rc.1 实机验证：自有六插件全部 active 零适配；0.4.0 的 Agent / Cordis / Workspace / Forge / 输入触发器等迁移面均不触及本插件注入面；rc.1 验证含 12-29 的完成态修复——0.4.0 移除 Chat 视图 legacy 投影后轮次改读 `timeline.turns`，完成态恢复绿色） |
+| `v0.11.25` | `dsh-v0.1.2-alpha.1 ~ dsh-v0.3.0-rc.5（其间全线）/ dsh-v0.4.0-alpha.2 / rc.1 / rc.2` | 声明支持 dsh-v0.3.0-rc.1 ~ rc.5、dsh-v0.4.0-alpha.2、rc.1 与 rc.2（2026-12-26 / 12-31 / 2027-01-02 舰队先后在 alpha.2、rc.1 与 rc.2 实机验证：自有六插件全部 active 零适配；0.4.0 的 Agent / Cordis / Workspace / Forge / 输入触发器等迁移面均不触及本插件注入面；rc.1 验证含 12-29 的完成态修复——0.4.0 移除 Chat 视图 legacy 投影后轮次改读 `timeline.turns`，完成态恢复绿色） |
 | `v0.11.24` | `dsh-v0.1.2-alpha.1 ~ dsh-v0.2.2-rc.5（其间全线）` | 声明支持 dsh-v0.2.2-rc.5（补登：该版本发版时已更新 compatibility.json，README 表未同步） |
 | `v0.11.23` | `dsh-v0.1.2-alpha.1 ~ dsh-v0.2.2-rc.5（其间全线）` | 声明支持 dsh-v0.2.2-rc.5（补登：该版本发版时已更新 compatibility.json，README 表未同步） |
 | `v0.11.22` | `dsh-v0.1.2-alpha.1 ~ dsh-v0.2.2-rc.5（其间全线）` | 声明支持 dsh-v0.2.2-rc.5（补登：该版本发版时已更新 compatibility.json，README 表未同步） |
